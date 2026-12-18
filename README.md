@@ -55,7 +55,8 @@ Logótipos: Iconify "logos" (CC0) e Simple Icons (CC0). Tipos: Archivo, IBM Plex
    npm install -g firebase-tools
    firebase login
    ```
-2. Criar o projecto com o ID `nelsondalva` (fica em https://nelsondalva.web.app):
+2. O site `nelsondalva` (https://nelsondalva.web.app) vive no projecto Firebase `nelson-dalva`;
+   o `.firebaserc` e o campo `site` do `firebase.json` já apontam para lá. Só para um projecto novo:
    ```
    firebase projects:create nelson-dalva --display-name "Nelson Dalva"
    ```
