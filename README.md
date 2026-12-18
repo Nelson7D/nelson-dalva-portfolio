@@ -1,6 +1,6 @@
 # Portfólio de Nelson Dalva
 
-Site publicado: **https://nelson-dalva.web.app**
+Site publicado: **https://nelsondalva.web.app**
 
 Site em React (Vite), em azul: no topo um monograma "ND" em vidro feito em código
 (three.js + React Three Fiber) com folhas de papel que se desfazem num fluxo de dados;
@@ -42,20 +42,20 @@ No GitHub Pages, envie o conteúdo de `dist/` para a branch `gh-pages`
 ## Links com origem (?ref=)
 Acrescente `?ref=nome` ao link do portfólio e a mensagem de WhatsApp sai já escrita
 com essa origem, por exemplo no rodapé da APTL:
-`https://nelson-dalva.web.app/?ref=aptl` → "Olá Nelson, vi a plataforma da APTL… (via aptl)".
+`https://nelsondalva.web.app/?ref=aptl` → "Olá Nelson, vi a plataforma da APTL… (via aptl)".
 Há mensagens próprias para `aptl` e `linkedin`; qualquer outro nome usa a mensagem geral.
 A origem também é adivinhada pela página de onde a pessoa veio (aptluanda.ao, linkedin.com).
 
 ## Créditos
 Logótipos: Iconify "logos" (CC0) e Simple Icons (CC0). Tipos: Archivo, IBM Plex (SIL OFL).
 
-## Publicar no Firebase Hosting (nelson-dalva.web.app)
+## Publicar no Firebase Hosting (nelsondalva.web.app)
 1. Instalar a CLI e entrar com a conta Google:
    ```
    npm install -g firebase-tools
    firebase login
    ```
-2. Criar o projecto com o ID `nelson-dalva` (fica em https://nelson-dalva.web.app):
+2. Criar o projecto com o ID `nelsondalva` (fica em https://nelsondalva.web.app):
    ```
    firebase projects:create nelson-dalva --display-name "Nelson Dalva"
    ```
