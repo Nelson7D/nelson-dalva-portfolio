@@ -5,6 +5,9 @@ import { Nav, HeroName, Hero, About } from './components/Top'
 import { Tools, Work, Learning, Experience } from './components/Middle'
 import Projects from './components/Projects'
 import { Education, Contact } from './components/End'
+import CaseStudy from './components/CaseStudy'
+import Terminal from './components/Terminal'
+import WaFloat from './components/WaFloat'
 
 // a cena 3D (three.js) carrega à parte para o texto aparecer logo
 const Scene = lazy(() => import('./scene/Scene'))
@@ -29,10 +32,13 @@ function Page() {
           <Learning />
           <Experience />
           <Projects />
+          <CaseStudy />
+          <Terminal />
           <Education />
           <Contact />
         </div>
       </main>
+      <WaFloat />
     </>
   )
 }

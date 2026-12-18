@@ -171,7 +171,7 @@ function RouteMock({ active }) {
   const { lang } = useLang()
   const reduce = useReducedMotion()
   const n = useTick(3600, active)
-  const loads = [[0.9, '#5cc8b4'], [0.6, '#f2b33d'], [0.5, '#e8e2d3']]
+  const loads = [[0.9, '#5ba8ff'], [0.6, '#f2b33d'], [0.5, '#c3d0e3']]
   const stage = reduce ? 3 : (n % 4) + 0
   const total = loads.slice(0, stage).reduce((a, [v]) => a + v, 0)
   return (
@@ -179,20 +179,20 @@ function RouteMock({ active }) {
       <div className="mock-bar"><span className="mock-title">{lang === 'pt' ? 'Partida de quinta, Malanje para Luanda' : 'Thursday departure, Malanje to Luanda'}</span></div>
       <svg viewBox="0 0 400 210" className="route-map" aria-hidden="true">
         <defs>
-          <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#2b4c4f" /></pattern>
+          <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#1f3a63" /></pattern>
         </defs>
         <rect width="400" height="210" fill="url(#dots)" />
-        <path id="road" d="M30 60 C 90 40, 120 120, 180 110 S 270 60, 300 120 S 360 180, 375 170" fill="none" stroke="#2f5558" strokeWidth="10" strokeLinecap="round" />
+        <path id="road" d="M30 60 C 90 40, 120 120, 180 110 S 270 60, 300 120 S 360 180, 375 170" fill="none" stroke="#23406b" strokeWidth="10" strokeLinecap="round" />
         <motion.path d="M30 60 C 90 40, 120 120, 180 110 S 270 60, 300 120 S 360 180, 375 170" fill="none" stroke="#f2b33d" strokeWidth="3" strokeLinecap="round"
           initial={false} animate={{ pathLength: reduce ? 1 : Math.max(0.05, stage / 3) }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
         {[[30, 60], [180, 110], [300, 120]].map(([cx, cy], i) => (
           <g key={i}>
-            <circle cx={cx} cy={cy} r="11" fill="#0c2326" stroke={loads[i][1]} strokeWidth="3" />
-            <circle cx={cx} cy={cy} r="4" fill={i < stage ? loads[i][1] : '#2f5558'} />
+            <circle cx={cx} cy={cy} r="11" fill="#0a1a33" stroke={loads[i][1]} strokeWidth="3" />
+            <circle cx={cx} cy={cy} r="4" fill={i < stage ? loads[i][1] : '#23406b'} />
           </g>
         ))}
-        <rect x="362" y="157" width="26" height="26" rx="6" fill="#ece7da" />
-        <path d="M368 175h14M368 169h14" stroke="#0c2326" strokeWidth="2" />
+        <rect x="362" y="157" width="26" height="26" rx="6" fill="#eaf1fb" />
+        <path d="M368 175h14M368 169h14" stroke="#0a1a33" strokeWidth="2" />
       </svg>
       <div className="truck">
         <span className="truck-label">{lang === 'pt' ? 'Carga do camião' : 'Truck load'} <b>{total.toFixed(1).replace('.', lang === 'pt' ? ',' : '.')} / 2{lang === 'pt' ? ',0' : '.0'} t</b></span>

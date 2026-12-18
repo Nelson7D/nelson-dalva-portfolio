@@ -12,11 +12,11 @@ const C = {
   skin: '#6b3e27',
   skinShade: '#58321f',
   hair: '#151110',
-  hoodie: '#c98a24',
-  hoodieShade: '#a8721c',
-  string: '#ece7da',
+  hoodie: '#2c5fd6',
+  hoodieShade: '#2249b0',
+  string: '#eaf1fb',
   frame: '#101414',
-  lens: '#1d2b2c',
+  lens: '#172238',
   eye: '#f3eee6',
   pupil: '#0b0a0c',
   mouth: '#2a1209',
@@ -144,8 +144,8 @@ export default function Avatar() {
 
   const skin = useMemo(() => new THREE.MeshPhysicalMaterial({ color: C.skin, roughness: 0.48, sheen: 0.4, sheenColor: new THREE.Color('#c98a62'), sheenRoughness: 0.6, clearcoat: 0.08 }), [])
   const skinShade = useMemo(() => new THREE.MeshPhysicalMaterial({ color: C.skinShade, roughness: 0.55, sheen: 0.3, sheenColor: new THREE.Color('#b77a55') }), [])
-  const fabric = useMemo(() => new THREE.MeshPhysicalMaterial({ color: C.hoodie, roughness: 0.92, sheen: 1, sheenColor: new THREE.Color('#ffe0a0'), sheenRoughness: 0.8 }), [])
-  const fabricShade = useMemo(() => new THREE.MeshPhysicalMaterial({ color: C.hoodieShade, roughness: 0.95, sheen: 0.8, sheenColor: new THREE.Color('#ffe0a0'), sheenRoughness: 0.85 }), [])
+  const fabric = useMemo(() => new THREE.MeshPhysicalMaterial({ color: C.hoodie, roughness: 0.92, sheen: 1, sheenColor: new THREE.Color('#9fc2ff'), sheenRoughness: 0.8 }), [])
+  const fabricShade = useMemo(() => new THREE.MeshPhysicalMaterial({ color: C.hoodieShade, roughness: 0.95, sheen: 0.8, sheenColor: new THREE.Color('#9fc2ff'), sheenRoughness: 0.85 }), [])
 
   // silhueta do tronco por revolução: pescoço da camisola → ombros → peito
   const torsoGeo = useMemo(() => {
@@ -206,10 +206,11 @@ export default function Avatar() {
     const lift = clamp(-k.headX, 0, 0.5) * 0.06
     browRefs.current.forEach((b) => { if (b) b.position.y = damp(b.position.y, 0.33 + lift, 6, dt) })
 
-    // entrada: sobe do fundo uma vez
-    s.intro = damp(s.intro, 1, 2, dt)
-    root.current.position.y = (1 - s.intro) * -1.1
+    // entrada: o topo é do monograma; o avatar sobe do fundo quando se chega ao "Sobre"
+    s.intro = damp(s.intro, THREE.MathUtils.smoothstep(scroll.zoom, 0.18, 0.7), 4, dt)
+    root.current.position.y = (1 - s.intro) * -4.4
     root.current.position.x = scroll.avatarX
+    root.current.visible = s.intro > 0.01
   })
 
   return (

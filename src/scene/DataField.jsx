@@ -44,7 +44,7 @@ const vertex = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    vSignal = step(0.955, aSeed.w);
+    vSignal = step(0.988, aSeed.w);
     float edge = mix(fx, fo, k);
     vAlpha = smoothstep(0.0, 0.08, edge) * smoothstep(1.0, 0.92, edge);
     gl_PointSize = uSize * (1.0 + vSignal * 0.9) * uPixel / -mv.z;
@@ -86,7 +86,7 @@ export default function DataField({ count = 7000 }) {
     uMouse: { value: new THREE.Vector2(99, 99) },
     uPixel: { value: 1 },
     uSize: { value: 60 },
-    uData: { value: new THREE.Color('#5cc8b4') },
+    uData: { value: new THREE.Color('#5ba8ff') },
     uSignalColor: { value: new THREE.Color('#f2b33d') },
     uOpacity: { value: 1 },
   }), [])

@@ -30,7 +30,7 @@ export function Nav() {
     <header className={`nav ${solid ? 'is-solid' : ''} ${open ? 'is-open' : ''}`}>
       <a className="skip" href="#conteudo">{t.nav.skip}</a>
       <a className="wordmark" href="#inicio" aria-label="Nelson Dalva">
-        <span className="wm-dot" aria-hidden="true" /> Nelson Dalva
+        <img className="wm-logo" src={`${import.meta.env.BASE_URL}brand/monogram-512.webp`} alt="" width="34" height="34" /> Nelson Dalva
       </a>
       <nav id="menu" className="nav-links" aria-label="Principal">
         {LINKS.map(([id, key]) => (
@@ -39,6 +39,9 @@ export function Nav() {
           </a>
         ))}
       </nav>
+      <button className="term-btn" onClick={() => { setOpen(false); dispatchEvent(new Event('nd:console')) }} aria-label={t.nav2.console} title={t.nav2.console}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4M12 17h7" /></svg>
+      </button>
       <div className="lang" role="group" aria-label="Idioma / Language">
         {['pt', 'en'].map((l) => (
           <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>

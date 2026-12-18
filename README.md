@@ -2,8 +2,10 @@
 
 Site publicado: **https://nelson-dalva.web.app**
 
-Site em React (Vite) com um avatar 3D feito em código (three.js + React Three Fiber),
-um fundo de dados animado em WebGL e animações de scroll com Motion.
+Site em React (Vite), em azul: no topo um monograma "ND" em vidro feito em código
+(three.js + React Three Fiber) com folhas de papel que se desfazem num fluxo de dados;
+no "Sobre" entra o avatar 3D. Tem ainda um estudo de caso da APTL com comparador
+antes/depois, uma consola navegável e um botão de WhatsApp que diz de onde veio a visita.
 
 ## Correr localmente
 ```
@@ -30,6 +32,19 @@ No GitHub Pages, envie o conteúdo de `dist/` para a branch `gh-pages`
 | Fundo de dados (partículas) | `src/scene/DataField.jsx` |
 | Enquadramento da câmara | `src/scene/Scene.jsx` |
 | Cores e tipografia | variáveis no topo de `src/styles.css` |
+| Monograma 3D (forma, vidro, reacção ao cursor) | `src/scene/Monogram.jsx` |
+| Folhas de papel do topo | `src/scene/Papers.jsx` |
+| Estudo de caso APTL | `src/components/CaseStudy.jsx` (textos em `caseStudy`, em `content.js`) |
+| Consola (comandos) | `src/components/Terminal.jsx` |
+| Mensagens de WhatsApp por origem | `wa` em `content.js` e `src/whatsapp.js` |
+| Imagens próprias (logótipo, favicon, partilha, banner) | `public/brand/` |
+
+## Links com origem (?ref=)
+Acrescente `?ref=nome` ao link do portfólio e a mensagem de WhatsApp sai já escrita
+com essa origem, por exemplo no rodapé da APTL:
+`https://nelson-dalva.web.app/?ref=aptl` → "Olá Nelson, vi a plataforma da APTL… (via aptl)".
+Há mensagens próprias para `aptl` e `linkedin`; qualquer outro nome usa a mensagem geral.
+A origem também é adivinhada pela página de onde a pessoa veio (aptluanda.ao, linkedin.com).
 
 ## Créditos
 Logótipos: Iconify "logos" (CC0) e Simple Icons (CC0). Tipos: Archivo, IBM Plex (SIL OFL).
