@@ -5,8 +5,8 @@ import Marquee from './Marquee'
 import TechLogo, { logoLabel } from './TechLogo'
 import StepVisual from './StepVisual'
 
-const ROW_A = ['python', 'pandas', 'numpy', 'sklearn', 'jupyter', 'colab', 'claude', 'n8n', 'whatsapp', 'docker']
-const ROW_B = ['postgresql', 'mysql', 'supabase', 'powerbi', 'd365', 'nextjs', 'react', 'typescript', 'javascript', 'tailwind', 'django', 'flask', 'spring', 'java', 'git', 'github', 'vercel', 'asana']
+export const ROW_A = ['python', 'pandas', 'numpy', 'sklearn', 'jupyter', 'colab', 'claude', 'n8n', 'whatsapp', 'docker']
+export const ROW_B = ['postgresql', 'mysql', 'supabase', 'powerbi', 'd365', 'nextjs', 'react', 'typescript', 'javascript', 'tailwind', 'django', 'flask', 'spring', 'java', 'git', 'github', 'vercel', 'asana']
 
 function Tile({ id }) {
   return (

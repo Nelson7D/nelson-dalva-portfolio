@@ -4,6 +4,8 @@ import { Environment, Lightformer, ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
 import Avatar from './Avatar'
 import DataField from './DataField'
+import Monogram from './Monogram'
+import Papers from './Papers'
 import { pointer, scroll } from './state'
 
 const ease = (x) => x * x * (3 - 2 * x)
@@ -94,17 +96,21 @@ export default function Scene({ label }) {
         <CameraRig />
         <DataField count={mobile ? 3200 : 7000} />
         <Suspense fallback={null}>
+          <Papers count={mobile ? 8 : 16} />
+          <Monogram mobile={mobile} />
           <Avatar />
           <ContactShadows position={[0, -3.05, 0]} opacity={0.35} scale={8} blur={2.6} far={3} />
           <Environment resolution={128}>
             <Lightformer intensity={2.2} position={[3, 3, 5]} scale={[4, 4, 1]} color="#fff4e6" />
-            <Lightformer intensity={1.4} position={[-5, 1, 2]} scale={[3, 5, 1]} color="#bfe9e1" />
-            <Lightformer intensity={3} position={[-3, 3, -4]} scale={[2, 6, 1]} color="#5cc8b4" />
+            <Lightformer intensity={1.4} position={[-5, 1, 2]} scale={[3, 5, 1]} color="#c7dcff" />
+            <Lightformer intensity={3} position={[-3, 3, -4]} scale={[2, 6, 1]} color="#5ba8ff" />
+            <Lightformer form="ring" intensity={2.4} position={[0, 0.5, -6]} scale={5} color="#1e5eff" />
+            <Lightformer intensity={1.8} position={[0, 6, 0]} rotation-x={-Math.PI / 2} scale={[8, 2, 1]} color="#eaf1fb" />
             <Lightformer intensity={1.6} position={[4, 2, -4]} scale={[2, 5, 1]} color="#f2b33d" />
-            <Lightformer intensity={0.6} position={[0, -4, 2]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#0c2326" />
+            <Lightformer intensity={0.6} position={[0, -4, 2]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#0a1a33" />
           </Environment>
           <directionalLight position={[3, 4, 6]} intensity={1.6} color="#fff1e4" />
-          <directionalLight position={[-4, 3, -4]} intensity={2.4} color="#5cc8b4" />
+          <directionalLight position={[-4, 3, -4]} intensity={2.4} color="#5ba8ff" />
           <directionalLight position={[4, 3, -3]} intensity={1.2} color="#f2b33d" />
           <ambientLight intensity={0.25} />
         </Suspense>

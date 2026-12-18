@@ -54,9 +54,9 @@ function MlViz() {
   return (
     <div className="viz">
       <svg viewBox="0 0 310 180" className="viz-svg" aria-hidden="true">
-        {[40, 80, 120, 160].map((y) => <line key={y} x1="16" x2="300" y1={y} y2={y} stroke="rgba(236,231,218,.08)" />)}
+        {[40, 80, 120, 160].map((y) => <line key={y} x1="16" x2="300" y1={y} y2={y} stroke="rgba(234,241,251,.08)" />)}
         {PTS.map(([x, y], i) => (
-          <motion.circle key={i} cx={x} cy={y} r="5" fill="#5cc8b4" initial={reduce ? false : { opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04, duration: 0.4, ease: E }} />
+          <motion.circle key={i} cx={x} cy={y} r="5" fill="#5ba8ff" initial={reduce ? false : { opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04, duration: 0.4, ease: E }} />
         ))}
         <motion.line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#f2b33d" strokeWidth="3" strokeLinecap="round" animate={{ x1, y1, x2, y2 }} transition={{ duration: 0.9, ease: E }} />
       </svg>
