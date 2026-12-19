@@ -46,7 +46,8 @@ export function Work() {
   const s = steps[step]
 
   return (
-    <section className="work" id="trabalho" ref={ref}>
+    <section className="work" id="trabalho">
+      <div className="work-track" ref={ref}>
       <div className="work-sticky wrap">
         <div className="work-head">
           <h2 className="h-lg">{t.work.heading}</h2>
@@ -79,6 +80,7 @@ export function Work() {
         <ol className="steps-all">
           {steps.map((st, i) => <li key={st.title} className="step"><StepBody st={st} i={i} /></li>)}
         </ol>
+      </div>
       </div>
       <div className="how wrap">
         <h3 className="h-sm">{t.work.how.heading}</h3>

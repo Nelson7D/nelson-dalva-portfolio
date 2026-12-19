@@ -54,14 +54,29 @@ export function Nav() {
   )
 }
 
-/* Nome gigante: fica numa camada por trás do avatar. Entra uma vez ao carregar
-   (as letras abrem de estreitas para largas) e afasta-se para os lados ao descer. */
+// altura do ecrã, actualizada no resize, para medir o scroll em "ecrãs"
+function useVh() {
+  const [vh, setVh] = useState(() => (typeof innerHeight === 'number' ? innerHeight : 900))
+  useEffect(() => {
+    const on = () => setVh(innerHeight)
+    addEventListener('resize', on)
+    return () => removeEventListener('resize', on)
+  }, [])
+  return vh
+}
+
+/* Nome gigante, numa camada fixa por trás da cena. Entra uma vez ao carregar
+   (as letras abrem de estreitas para largas). Ao descer, enquanto o hero está preso,
+   as duas linhas abrem-se para os lados e apagam-se: o espaço do meio fica para o ND se formar. */
 export function HeroName() {
   const reduce = useReducedMotion()
+  const vh = useVh()
   const { scrollY } = useScroll()
-  const xL = useTransform(scrollY, [0, 700], ['0%', '-18%'])
-  const xR = useTransform(scrollY, [0, 700], ['0%', '18%'])
-  const op = useTransform(scrollY, [0, 520], [1, 0])
+  const xL = useTransform(scrollY, [0, vh * 0.75], ['0%', '-34%'])
+  const xR = useTransform(scrollY, [0, vh * 0.75], ['0%', '34%'])
+  const y = useTransform(scrollY, [0, vh * 0.75], ['0vh', '-6vh'])
+  const op = useTransform(scrollY, [0, vh * 0.25, vh * 0.7], [1, 0.55, 0])
+  const vis = useTransform(op, (o) => (o < 0.01 ? 'hidden' : 'visible'))
   const letter = (w, i, row) => (
     <motion.span key={i} className="nl"
       initial={reduce ? false : { fontStretch: '62%', opacity: 0, y: '0.35em' }}
@@ -71,37 +86,46 @@ export function HeroName() {
     </motion.span>
   )
   return (
-    <div className="hero-name" aria-hidden="true">
+    <motion.div className="hero-name" aria-hidden="true" style={{ y, visibility: vis }}>
       <motion.div className="hn-row hn-1" style={{ x: xL, opacity: op }}>{'NELSON'.split('').map((c, i) => letter(c, i, 0))}</motion.div>
       <motion.div className="hn-row hn-2" style={{ x: xR, opacity: op }}>{'DALVA'.split('').map((c, i) => letter(c, i, 1))}</motion.div>
-    </div>
+    </motion.div>
   )
 }
 
+/* Hero preso ao ecrã durante ~1 ecrã de scroll: é o tempo de o logótipo ND se formar
+   (os pontos de dados assentam na forma e o vidro solidifica, ver scene/Monogram.jsx). */
 export function Hero() {
   const { t } = useLang()
   const reduce = useReducedMotion()
+  const vh = useVh()
   const { scrollY } = useScroll()
-  const op = useTransform(scrollY, [0, 380], [1, 0])
-  const y = useTransform(scrollY, [0, 380], [0, 40])
+  const op = useTransform(scrollY, [0, vh * 0.3], [1, 0])
+  const y = useTransform(scrollY, [0, vh * 0.3], [0, 30])
+  const cue = useTransform(scrollY, [0, vh * 0.12], [1, 0])
   const enter = (d) => (reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease: [0.16, 1, 0.3, 1] } })
   return (
     <section className="hero" id="inicio">
-      <h1 className="sr">Nelson Dalva, {t.hero.role}</h1>
-      <motion.div className="hero-foot" style={{ opacity: op, y }}>
-        <motion.p className="hero-line" {...enter(0.9)}>{t.hero.line}</motion.p>
-        <motion.div className="hero-side" {...enter(1.05)}>
-          <ul className="hero-facts">
-            <li>{t.hero.role}</li>
-            <li>{t.hero.study}</li>
-            <li>{t.hero.place}</li>
-          </ul>
-          <div className="hero-cta">
-            <a className="btn btn-solid" href="#projectos">{t.hero.ctaProjects}</a>
-            <a className="btn btn-line" href={`mailto:${CONTACT.email}`}>{t.hero.ctaEmail}</a>
-          </div>
+      <div className="hero-stage">
+        <h1 className="sr">Nelson Dalva, {t.hero.role}</h1>
+        <motion.div className="hero-foot" style={{ opacity: op, y }}>
+          <motion.p className="hero-line" {...enter(0.9)}>{t.hero.line}</motion.p>
+          <motion.div className="hero-side" {...enter(1.05)}>
+            <ul className="hero-facts">
+              <li>{t.hero.role}</li>
+              <li>{t.hero.study}</li>
+              <li>{t.hero.place}</li>
+            </ul>
+            <div className="hero-cta">
+              <a className="btn btn-solid" href="#projectos">{t.hero.ctaProjects}</a>
+              <a className="btn btn-line" href={`mailto:${CONTACT.email}`}>{t.hero.ctaEmail}</a>
+            </div>
+          </motion.div>
         </motion.div>
-      </motion.div>
+        <motion.div className="hero-cue" aria-hidden="true" style={{ opacity: cue }} {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { delay: 1.6, duration: 0.8 } })}>
+          <span>{t.hero.scroll}</span><i />
+        </motion.div>
+      </div>
     </section>
   )
 }

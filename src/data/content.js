@@ -21,6 +21,7 @@ export const CONTENT = {
       study: 'Engenharia Informática, UCAN',
       ctaProjects: 'Ver projectos',
       ctaEmail: 'Enviar email',
+      scroll: 'Desça',
     },
     about: {
       heading: 'Sobre mim',
@@ -212,6 +213,7 @@ export const CONTENT = {
       study: 'Computer Engineering, UCAN',
       ctaProjects: 'See projects',
       ctaEmail: 'Send an email',
+      scroll: 'Scroll',
     },
     about: {
       heading: 'About me',

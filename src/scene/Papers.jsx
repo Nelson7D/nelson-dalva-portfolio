@@ -1,11 +1,12 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { pointer, scroll } from './state'
+import { flow, flowToWorld, layout, pointer, scroll } from './state'
 
-/* Folhas de papel soltas, com rabiscos, que entram pela esquerda a rodar e se
-   desfazem ao chegar ao fluxo de dados: o processo manual a virar sistema.
-   Ao descer a página desaparecem de vez. */
+/* Folhas de papel soltas, com rabiscos: o processo manual.
+   Entram pelo início do fluxo (esquerda; no telemóvel, de cima), a rodar devagar,
+   e ao chegar aos caminhos desfazem-se nos seus próprios pontos, que seguem viagem no Flow.
+   Ao descer para o "Sobre" desaparecem de vez. */
 
 function paperTexture() {
   const c = document.createElement('canvas')
@@ -39,28 +40,36 @@ function paperTexture() {
 }
 
 const smooth = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b)
+const DIE = 0.5 // segundos que um papel leva a desfazer-se
 
+// u: posição ao longo do fluxo; v: de través; z: profundidade
 function spawn(p, first) {
-  p.x = first ? -8 + Math.random() * 6.5 : -8.5 - Math.random() * 2
-  p.y = -0.6 + Math.random() * 2.8
-  p.z = -3.2 + Math.random() * 2.6
-  p.vx = 0.28 + Math.random() * 0.32
-  p.vy = (Math.random() - 0.5) * 0.12
+  const along = layout.portrait ? layout.halfH : layout.halfW
+  p.z = -1.5 + Math.random() * 1.2
+  const persp = (layout.d - p.z) / layout.d // um papel mais ao fundo precisa de mais espaço para sair do ecrã
+  const edge = -(along + 0.7) * persp
+  p.du = layout.uDissolve + Math.random() * 0.35 // cada papel desfaz-se num ponto ligeiramente diferente
+  const end = p.du * persp
+  p.u = first ? edge + Math.random() * (end - edge) : edge - Math.random() * 1.6
+  p.v = layout.vMin + Math.random() * (layout.vMax - layout.vMin)
+  p.vu = 0.2 + Math.random() * 0.2
+  p.vv = (Math.random() - 0.5) * 0.08
   p.rx = Math.random() * 6; p.ry = Math.random() * 6; p.rz = Math.random() * 6
-  p.sx = (Math.random() - 0.5) * 1.4; p.sy = (Math.random() - 0.5) * 1.4; p.sz = (Math.random() - 0.5) * 1.1
-  p.size = 0.42 + Math.random() * 0.3
+  p.sx = (Math.random() - 0.5) * 1.2; p.sy = (Math.random() - 0.5) * 1.2; p.sz = (Math.random() - 0.5) * 0.9
+  p.size = 0.38 + Math.random() * 0.26
   p.phase = Math.random() * 6.28
+  p.die = -1
 }
 
-export default function Papers({ count = 22 }) {
-  const mesh = useRef()
+export default function Papers({ count = 9 }) {
   const textures = useMemo(() => [paperTexture(), paperTexture(), paperTexture()], [])
-  const mats = useMemo(() => textures.map((map) => new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, roughness: 0.85, metalness: 0 })), [textures])
+  const mats = useMemo(() => textures.map((map) => new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, roughness: 0.85, metalness: 0, transparent: true })), [textures])
   const groups = useMemo(() => {
     const per = Math.ceil(count / 3)
-    return [0, 1, 2].map((g) => Array.from({ length: g < 2 ? per : count - per * 2 }, () => { const p = {}; spawn(p, true); return p }))
+    return [0, 1, 2].map((g) => Array.from({ length: g < 2 ? per : count - per * 2 }, () => ({})))
   }, [count])
   const refs = useRef([])
+  const key = useRef('')
   const m = useMemo(() => new THREE.Matrix4(), [])
   const q = useMemo(() => new THREE.Quaternion(), [])
   const e = useMemo(() => new THREE.Euler(), [])
@@ -69,31 +78,52 @@ export default function Papers({ count = 22 }) {
   const fade = useRef(1)
 
   useFrame((state, dt) => {
+    if (!layout.ready) return
     dt = Math.min(dt, 0.05)
+    // o ecrã mudou de formato: volta a espalhar os papéis pelo novo enquadramento
+    if (key.current !== layout.key) {
+      key.current = layout.key
+      groups.forEach((list) => list.forEach((p) => spawn(p, true)))
+    }
     const t = state.clock.elapsedTime
     fade.current = THREE.MathUtils.damp(fade.current, 1 - smooth(scroll.zoom, 0.02, 0.4), 6, dt)
     const gone = fade.current < 0.01
-    // o cursor empurra o enxame de leve
-    const px = pointer.active ? pointer.x * 0.35 : 0
-    const py = pointer.active ? pointer.y * 0.2 : 0
+    mats.forEach((mt) => (mt.opacity = fade.current))
+    // o cursor empurra os papéis de leve
+    const px = pointer.active ? pointer.x * 0.3 : 0
+    const py = pointer.active ? pointer.y * 0.18 : 0
+    const speed = 1 + scroll.form * 1.4 + scroll.zoom * 3
     groups.forEach((list, gi) => {
       const im = refs.current[gi]
       if (!im) return
       im.visible = !gone
       if (gone) return
       list.forEach((p, i) => {
-        p.x += p.vx * dt * (1 + scroll.zoom * 3)
-        p.y += p.vy * dt + Math.sin(t * 0.8 + p.phase) * 0.0025
-        p.rx += p.sx * dt; p.ry += p.sy * dt; p.rz += p.sz * dt
-        if (p.x > -0.4) spawn(p, false)
-        // desfaz-se ao entrar no fluxo
-        const life = 1 - smooth(p.x, -2.6, -0.5)
-        const enter = smooth(p.x, -8.6, -7.4)
-        const s = p.size * life * enter * fade.current
-        v.set(p.x + px * (p.z + 3) * 0.3, p.y + py * (p.z + 3) * 0.3 + p.x * -0.06, p.z)
+        if (p.die < 0) {
+          p.u += p.vu * dt * speed
+          p.v += p.vv * dt + Math.sin(t * 0.8 + p.phase) * 0.002
+          // chegou aos caminhos (medido no plano dos caminhos, com a perspectiva)
+          if (p.u * (layout.d / (layout.d - p.z)) >= p.du) {
+            p.die = 0
+            flowToWorld(p.u, p.v, p.z, v)
+            if (flow.events.length < 24) flow.events.push({ x: v.x, y: v.y, z: v.z, n: 26 })
+          }
+        } else {
+          p.die += dt / DIE
+          p.u += p.vu * dt * speed * 0.3
+          if (p.die >= 1) { spawn(p, false); return }
+        }
+        // a desfazer-se: roda mais depressa e encolhe enquanto os pontos saem dela
+        const spin = p.die < 0 ? 1 : 1 + p.die * 5
+        p.rx += p.sx * dt * spin; p.ry += p.sy * dt * spin; p.rz += p.sz * dt * spin
+        const life = p.die < 0 ? 1 : 1 - p.die * p.die
+        const s = p.size * life
+        flowToWorld(p.u, p.v, p.z, v)
+        v.x += px * (p.z + 3) * 0.3
+        v.y += py * (p.z + 3) * 0.3
         e.set(p.rx, p.ry, p.rz)
         q.setFromEuler(e)
-        sc.set(s * 0.55, s * 0.72, s)
+        sc.set(s * 0.55 * (p.die < 0 ? 1 : 1 + p.die * 0.4), s * 0.72, s)
         im.setMatrixAt(i, m.compose(v, q, sc))
       })
       im.instanceMatrix.needsUpdate = true
@@ -103,7 +133,7 @@ export default function Papers({ count = 22 }) {
   return (
     <group>
       {groups.map((list, gi) => (
-        <instancedMesh key={gi} ref={(r) => (refs.current[gi] = r)} args={[null, mats[gi], list.length]} frustumCulled={false}>
+        <instancedMesh key={gi} ref={(r) => (refs.current[gi] = r)} args={[null, mats[gi], list.length]} frustumCulled={false} visible={false}>
           <planeGeometry args={[1, 1, 1, 1]} />
         </instancedMesh>
       ))}

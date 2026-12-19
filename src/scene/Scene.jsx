@@ -6,19 +6,25 @@ import Avatar from './Avatar'
 import DataField from './DataField'
 import Monogram from './Monogram'
 import Papers from './Papers'
-import { pointer, scroll } from './state'
+import Flow from './Flow'
+import { frameFor, pointer, reduceMotion, scroll } from './state'
 
 const ease = (x) => x * x * (3 - 2 * x)
 const clamp = THREE.MathUtils.clamp
 
 /* Lê a posição da página e decide o enquadramento:
-   hero = busto ao centro; "Sobre" = grande plano, desviado para a esquerda (ou para cima no telemóvel). */
+   topo = o hero fica preso enquanto o logótipo ND se forma (scroll.form);
+   depois = grande plano do avatar no "Sobre", desviado para a esquerda (ou para cima no telemóvel). */
 function readScroll() {
   const about = document.getElementById('sobre')
-  if (!about) return
+  const hero = document.getElementById('inicio')
+  if (!about || !hero) return
   const vh = innerHeight
   const r = about.getBoundingClientRect()
-  scroll.zoom = ease(clamp(scrollY / Math.max(1, about.offsetTop), 0, 1))
+  const pin = Math.max(1, hero.offsetHeight - vh) // distância em que o hero fica preso
+  // com movimento reduzido não há formação gradual: o logótipo aparece de uma vez, depois de o nome sair
+  scroll.form = reduceMotion ? (scrollY > pin * 0.6 ? 1 : 0) : clamp(scrollY / (pin * 0.85), 0, 1)
+  scroll.zoom = ease(clamp((scrollY - pin) / Math.max(1, about.offsetTop - pin), 0, 1))
   scroll.order = clamp(-r.top / Math.max(1, r.height - vh), 0, 1)
   scroll.fade = clamp((vh - r.bottom) / (vh * 0.6), 0, 1)
 }
@@ -33,7 +39,7 @@ function CameraRig() {
     const k = z.current
     const aspect = size.width / size.height
     const portrait = aspect < 0.9
-    const far = portrait ? { y: 0.6, ly: 0.1, d: 13 + (0.9 - aspect) * 12 } : { y: 0.75, ly: 0.5, d: 9.4 }
+    const far = portrait ? { y: 0.6, ly: 0.1, d: frameFor(aspect).d } : { y: 0.75, ly: 0.5, d: frameFor(aspect).d }
     const near = portrait ? { y: 0.9, ly: -1.1, d: 12 } : { y: 1.3, ly: 1.05, d: 5.6 }
     const L = THREE.MathUtils.lerp
     camera.position.set(0, L(far.y, near.y, k), L(far.d, near.d, k))
@@ -96,7 +102,8 @@ export default function Scene({ label }) {
         <CameraRig />
         <DataField count={mobile ? 3200 : 7000} />
         <Suspense fallback={null}>
-          <Papers count={mobile ? 8 : 16} />
+          <Flow mobile={mobile} />
+          <Papers count={mobile ? 6 : 9} />
           <Monogram mobile={mobile} />
           <Avatar />
           <ContactShadows position={[0, -3.05, 0]} opacity={0.35} scale={8} blur={2.6} far={3} />

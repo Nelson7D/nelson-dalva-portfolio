@@ -96,6 +96,9 @@ export default function DataField({ count = 7000 }) {
     const u = mat.current.uniforms
     u.uTime.value += Math.min(dt, 0.05)
     u.uOrder.value = THREE.MathUtils.damp(u.uOrder.value, scroll.order, 5, dt)
+    // no hero o fundo recua para o fluxo dos caminhos se ler; volta em pleno no "Sobre"
+    const quiet = (0.3 + 0.7 * THREE.MathUtils.smoothstep(scroll.form, 0.05, 0.5)) * (1 - THREE.MathUtils.smoothstep(scroll.zoom, 0.3, 0.9))
+    u.uOpacity.value = THREE.MathUtils.damp(u.uOpacity.value, 1 - 0.6 * quiet, 5, dt)
     u.uPixel.value = state.gl.getPixelRatio()
     // cursor projectado no plano onde vivem os pontos (z ≈ -3)
     if (pointer.active) {
