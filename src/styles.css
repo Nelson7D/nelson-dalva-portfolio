@@ -56,7 +56,8 @@ html { scrollbar-color: #23406b var(--abyss); }
 .hn-row { font-family: var(--display); font-weight: 820; font-size: clamp(5rem, 19.5vw, 24rem); line-height: 0.8; letter-spacing: -0.035em; color: var(--paper); white-space: nowrap; display: flex; }
 .hn-2 { justify-content: flex-end; color: transparent; -webkit-text-stroke: 1.5px rgba(234, 241, 251, 0.55); }
 .nl { display: inline-block; font-stretch: 100%; }
-.scene { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.scene { position: fixed; inset: 0; z-index: 1; pointer-events: none; animation: scene-in 0.9s ease-out both; }
+@keyframes scene-in { from { opacity: 0; } }
 .scene canvas { transition: opacity 0.2s linear; }
 main { position: relative; z-index: 2; }
 .solid { position: relative; background: var(--navy); box-shadow: 0 -40px 80px 20px var(--navy); }
@@ -214,6 +215,7 @@ main { position: relative; z-index: 2; }
 .mock-title { font-weight: 600; margin-right: auto; }
 .mock-live { font-family: var(--mono); font-size: 0.75rem; color: var(--data); display: inline-flex; align-items: center; gap: 6px; }
 .mock-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--data); animation: pulse 2s ease-in-out infinite; }
+.mock-live.is-off::before { animation-play-state: paused; }
 @keyframes pulse { 50% { opacity: 0.3; } }
 .rank { padding: 10px 16px 16px; display: grid; gap: 4px; }
 .rank li { display: grid; grid-template-columns: 26px 1fr 1.1fr 52px; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 10px; background: rgba(234, 241, 251, 0.03); }

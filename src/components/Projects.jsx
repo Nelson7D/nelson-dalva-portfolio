@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll, useTransform, useReducedMotion } from 'motion/react'
+import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValueEvent, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { useLang } from '../i18n'
 import TechLogo, { logoLabel } from './TechLogo'
 
@@ -12,6 +12,8 @@ export default function Projects() {
   const [idx, setIdx] = useState(0)
   const [max, setMax] = useState(0)
   const items = t.projects.items
+  // as ilustrações vivas só correm com a secção à vista
+  const seen = useInView(ref, { margin: '200px 0px' })
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const x = useTransform(scrollYProgress, [0.08, 0.92], [0, -max])
   useMotionValueEvent(scrollYProgress, 'change', (p) => setIdx(Math.round(Math.min(1, Math.max(0, (p - 0.08) / 0.84)) * (items.length - 1))))
@@ -73,9 +75,9 @@ export default function Projects() {
                   <ul className="step-tools">{p.tools.map((id) => <li key={id}><span className="tile-logo sm"><TechLogo id={id} size={20} title="" /></span>{logoLabel(id)}</li>)}</ul>
                 </div>
                 <div className="project-ui">
-                  {p.id === 'aptl' && <RankingMock active={i === idx} />}
-                  {p.id === 'clinic' && <ChatMock active={i === idx} />}
-                  {p.id === 'agro' && <RouteMock active={i === idx} />}
+                  {p.id === 'aptl' && <RankingMock active={seen && i === idx} />}
+                  {p.id === 'clinic' && <ChatMock active={seen && i === idx} />}
+                  {p.id === 'agro' && <RouteMock active={seen && i === idx} />}
                 </div>
               </article>
             ))}
@@ -109,7 +111,7 @@ function RankingMock({ active }) {
   const order = [...rows].sort((a, b) => b[1] - a[1])
   return (
     <div className="mock mock-aptl">
-      <div className="mock-bar"><span className="mock-title">{lang === 'pt' ? 'Ranking provincial, masculino' : 'Provincial ranking, men'}</span><span className="mock-live">{lang === 'pt' ? 'actualizado' : 'updated'}</span></div>
+      <div className="mock-bar"><span className="mock-title">{lang === 'pt' ? 'Ranking provincial, masculino' : 'Provincial ranking, men'}</span><span className={`mock-live ${active ? "" : "is-off"}`}>{lang === 'pt' ? 'actualizado' : 'updated'}</span></div>
       <LayoutGroup>
         <ol className="rank">
           {order.map(([name, pts], i) => (

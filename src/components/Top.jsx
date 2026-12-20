@@ -104,13 +104,16 @@ export function Hero() {
   const y = useTransform(scrollY, [0, vh * 0.3], [0, 30])
   const cue = useTransform(scrollY, [0, vh * 0.12], [1, 0])
   const enter = (d) => (reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease: [0.16, 1, 0.3, 1] } })
+  // a frase é o maior texto da página: fica visível desde o primeiro frame e só sobe um pouco.
+  // Com fade, o browser só dava a página por carregada (LCP) quando a frase ficava opaca.
+  const rise = reduce ? {} : { initial: { y: 14 }, animate: { y: 0 }, transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] } }
   return (
     <section className="hero" id="inicio">
       <div className="hero-stage">
         <h1 className="sr">Nelson Dalva, {t.hero.role}</h1>
         <motion.div className="hero-foot" style={{ opacity: op, y }}>
-          <motion.p className="hero-line" {...enter(0.9)}>{t.hero.line}</motion.p>
-          <motion.div className="hero-side" {...enter(1.05)}>
+          <motion.p className="hero-line" {...rise}>{t.hero.line}</motion.p>
+          <motion.div className="hero-side" {...enter(0.3)}>
             <ul className="hero-facts">
               <li>{t.hero.role}</li>
               <li>{t.hero.study}</li>
@@ -122,7 +125,7 @@ export function Hero() {
             </div>
           </motion.div>
         </motion.div>
-        <motion.div className="hero-cue" aria-hidden="true" style={{ opacity: cue }} {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { delay: 1.6, duration: 0.8 } })}>
+        <motion.div className="hero-cue" aria-hidden="true" style={{ opacity: cue }} {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { delay: 1.2, duration: 0.8 } })}>
           <span>{t.hero.scroll}</span><i />
         </motion.div>
       </div>

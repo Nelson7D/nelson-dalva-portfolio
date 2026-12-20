@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { motion, useAnimationFrame, useMotionValue, useScroll, useSpring, useTransform, useVelocity, useReducedMotion } from 'motion/react'
+import { motion, useAnimationFrame, useInView, useMotionValue, useScroll, useSpring, useTransform, useVelocity, useReducedMotion } from 'motion/react'
 
 /* Faixa infinita que anda sozinha e acelera (ou inverte) com a velocidade do scroll.
    O conteúdo é repetido 4 vezes e a posição volta ao início em cada ciclo de 25%. */
@@ -9,6 +9,9 @@ export default function Marquee({ children, speed = 3, direction = 1, className 
   const reduce = useReducedMotion()
   const [paused, setPaused] = useState(false)
   const hover = useRef(false)
+  // fora do ecrã a faixa pára: mexer-lhe a cada frame obrigava o browser a recalcular estilos sem ninguém ver
+  const box = useRef(null)
+  const inView = useInView(box, { margin: '120px 0px' })
   const base = useMotionValue(0)
   const { scrollY } = useScroll()
   const vel = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 })
@@ -17,7 +20,7 @@ export default function Marquee({ children, speed = 3, direction = 1, className 
   const dir = useRef(direction)
 
   useAnimationFrame((_, delta) => {
-    if (reduce || paused) return
+    if (reduce || paused || !inView) return
     let move = dir.current * speed * (delta / 1000) * (hover.current ? 0.25 : 1)
     const f = factor.get()
     if (f < 0) dir.current = -direction
@@ -27,7 +30,7 @@ export default function Marquee({ children, speed = 3, direction = 1, className 
   })
 
   return (
-    <div className={`marquee ${className}`} role="region" aria-label={label}
+    <div ref={box} className={`marquee ${className}`} role="region" aria-label={label}
       onPointerEnter={() => (hover.current = true)} onPointerLeave={() => (hover.current = false)}>
       <motion.div className="marquee-track" style={{ x: reduce ? 0 : x }}>
         {[0, 1, 2, 3].map((i) => (
